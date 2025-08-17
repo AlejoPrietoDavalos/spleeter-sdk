@@ -1,0 +1,13 @@
+services:
+  app:
+    build:
+      context: .
+    container_name: spleeter_full
+    volumes:
+      - .:/app
+      - ./output_stems:/output_stems
+      - ./models:/models
+    ports:
+      - "8001:8001"
+    environment:
+      - MODEL_PATH=/models
