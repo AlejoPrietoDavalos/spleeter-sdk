@@ -35,3 +35,8 @@ def url_separate(url_base: str):
 @pytest.fixture
 def url_download(url_base: str):
     return f"{url_base}/download"
+
+
+@pytest.fixture
+def url_check_status(url_base: str):
+    return f"{url_base}/check_status"
