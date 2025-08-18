@@ -3,6 +3,7 @@ env/
 venv/
 .env
 
+data/
 models/
 output_stems/
 .tmp/

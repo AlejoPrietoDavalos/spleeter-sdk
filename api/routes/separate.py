@@ -23,7 +23,6 @@ async def separate(*, file: UploadFile, stems: int = DEFAULT_STEMS):
     Genera un `job_id` y lo retorna en caso de que la ejecución termine exitosa. Al
     terminar 
     """
-    SUFFIX_INPUT = ".mp3"   # FIXME: No tiene por que siempre venir en .mp3, aunque sea liviano.
     spleeter_client = SpleeterClient()
     
     job_id = generate_job_id()
