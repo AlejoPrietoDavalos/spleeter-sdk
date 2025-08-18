@@ -43,19 +43,13 @@ def test_separate_wait_and_download(
             time.sleep(seconds_to_wait)
     logger.info("---")
 
-
-def test_separate_and_download_audios_spleeter(url_separate: str, url_download: str):
-    # Se obtiene el job_id de la respuesta y lo descargamos.
-    job_id = ""#response_post_file.json()["job_id"]
     response_download_file = requests.get(url_download, params={"job_id": job_id}, stream=True)
     response_download_file.raise_for_status()
 
     path_downloads = Path("data") / "downloads"
     path_downloads.mkdir(exist_ok=True, parents=True)
-
     path_zip = path_downloads / f"{job_id}.zip"
     with open(path_zip, "wb") as f:
         for chunk in response_download_file.iter_content(chunk_size=8192):
             f.write(chunk)
-
-    print(f"ZIP descargado y guardado en: {path_zip}")
+    logger.info(f"Zip zaved: {path_zip}")
