@@ -1,3 +1,7 @@
+"""
+- TODO: Agregar seguridad a la API. O ver si mejor se
+puede tener como interno del servidor en otro servicio.
+"""
 import logging
 import os
 
