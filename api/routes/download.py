@@ -7,7 +7,7 @@ from fastapi.responses import StreamingResponse
 from spleeter_sdk.const import path_output_stems
 
 
-async def _download(job_id: str):
+async def _download(*, job_id: str):
     path_job_id = path_output_stems / job_id
     if not path_job_id.exists():
         raise HTTPException(status_code=400, detail=f"Invalid job_id.")

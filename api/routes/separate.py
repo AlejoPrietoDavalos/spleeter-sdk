@@ -12,7 +12,7 @@ def generate_job_id() -> str:
     return str(uuid.uuid4())
 
 
-async def _separate(file: UploadFile, stems: int = DEFAULT_STEMS):
+async def _separate(*, file: UploadFile, stems: int = DEFAULT_STEMS):
     """
     Genera un `job_id` y lo retorna en caso de que la ejecución termine exitosa. Al
     terminar 

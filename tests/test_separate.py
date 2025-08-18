@@ -14,7 +14,6 @@ def post_file(url: str, path_file: Path, params: Optional[dict] = None) -> Respo
 
 
 def test_separate(url_separate: str, path_audio_test: Path):
-    url_separate: str
     response = post_file(url=url_separate, path_file=path_audio_test, params={"stems": 5})
     response.raise_for_status()
     logger.info(response.json())

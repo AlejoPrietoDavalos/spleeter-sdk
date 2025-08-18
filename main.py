@@ -1,6 +1,4 @@
 import logging
-import zipfile
-import io
 import os
 
 from fastapi import FastAPI, UploadFile, File, Query
