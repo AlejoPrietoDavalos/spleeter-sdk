@@ -11,3 +11,5 @@ cp .env.example .env
 docker compose up --build
 ```
 
+## Docs
+- `http://127.0.0.1:<YOUR_PORT>/docs`.
