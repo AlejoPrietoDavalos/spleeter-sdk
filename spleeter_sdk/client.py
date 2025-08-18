@@ -1,47 +1,55 @@
+import asyncio
+import json
 from pathlib import Path
+from typing import Literal
 import subprocess
 import logging
 
-from spleeter_sdk.const import ALLOWED_STEMS, T_Stems
-from spleeter_sdk.output import SpleeterOutput
+from spleeter_sdk.const import ALLOWED_STEMS, T_Stems, path_output_stems
+from spleeter_sdk.format import convert_audio_to_mp3
 
 logger = logging.getLogger(__name__)
 
 
-def run_cmd_spleeter(*, path_audio: Path, path_output_stems: Path, stems: T_Stems) -> None:
-    """Run spleeter on path_audio, and save in the `path_output_spleeter` folder,
-    inside a folder with the name of the audio and the files that spleeter generates.
-    
-    ### Parameters
-    - `path_audio: (Path)` Input audio to separate the stems.
-    - `path_output_stems: (Path)` Output folder where spleeter will save the data.
+def write_info(*, path_audio: Path, status: Literal["ok", "processing", "error"]):
+    path_info = path_audio.parent / "info.json"
+    path_info.write_text(json.dumps({"status": status}), encoding="utf-8")
 
-    - TODO: https://github.com/deezer/spleeter/wiki/2.-Getting-started#using-models-up-to-16khz
-    """
+
+def run_cmd_spleeter(path_audio: Path, path_output_stems: Path, stems: T_Stems) -> None:
     if stems not in ALLOWED_STEMS:
         raise ValueError(f"Invalid stem {stems}.")
-
-    logger.info(f"- Run spleeter - path_audio={path_audio} -> path_output_spleeter={path_output_stems}")
-
-    cmd = (
-        f"spleeter separate -p spleeter:{stems}stems "
-        f"-o {path_output_stems} "
-        f"{path_audio}"
-    )
+    logger.info(f"[*] Run spleeter CMD: path_output_stems={path_output_stems} - path_audio={path_audio}")
+    cmd = f"spleeter separate -p spleeter:{stems}stems -o {path_output_stems} {path_audio}"
     subprocess.run(["bash", "-c", cmd], check=True)
 
 
 class SpleeterClient:
-    def __init__(self, *, path_output_stems: Path):
-        self.path_output_stems = path_output_stems
+    STATUS_OK = "ok"
+    STATUS_PROCESSING = "processing"
+    STATUS_ERROR = "error"
 
-    def run_spleeter(self, *, path_audio: Path, stems: T_Stems):
-        run_cmd_spleeter(
-            path_audio=path_audio,
-            path_output_stems=self.path_output_stems,
-            stems=stems
-        )
-        #return SpleeterOutput(
-        #    status="ok",
-        #    path_output=
-        #)
+    def __init__(self):
+        ...
+
+    async def _run_spleeter_task(self, path_audio: Path, stems: T_Stems):
+        loop = asyncio.get_event_loop()
+        try:
+            # Ejecutar spleeter sin bloquear el loop
+            await loop.run_in_executor(None, run_cmd_spleeter, path_audio, path_output_stems, stems)
+            # Convertir WAV a MP3
+            for path_wav in path_audio.parent.glob("*.wav"):
+                convert_audio_to_mp3(path_in=path_wav, quality=0, delete_old=True)
+            path_audio.rename(path_audio.with_name("original.mp3"))
+            write_info(path_audio=path_audio, status=self.STATUS_OK)
+        except Exception:
+            logger.exception("Error en Spleeter task")
+            write_info(path_audio=path_audio, status=self.STATUS_ERROR)
+
+    def run_spleeter_job(self, *, path_audio: Path, stems: T_Stems, job_id: str) -> str:
+        # Guardar info.json inicial
+        write_info(path_audio=path_audio, status=self.STATUS_PROCESSING)
+        # Crear tarea asincrónica fire-and-forget
+        asyncio.create_task(self._run_spleeter_task(path_audio, stems))
+        # Retornar inmediatamente
+        return job_id
